@@ -42,7 +42,7 @@ C4Container
     Rel(server, adapter, "claudeHome()")
     Rel(adapter, registry, "registerSource() на імпорті")
     Rel(server, views, "layout({title, body})")
-    Rel(adapter, home, "Шляхи, читання sync fs")
+    Rel(adapter, home, "Будує шляхи (читань ще немає)")
 ```
 
 ## Module inventory
@@ -50,33 +50,33 @@ C4Container
 | Module | Path | Layers | Wired at | Responsibility |
 |---|---|---|---|---|
 | Сервер | `server.js` | composition root, маршрути | `server.js:9` (`export const app`), `:27-31` (listen лише при прямому запуску) | Express-застосунок, `express.static`, маршрути `GET /api/health` (`:13`) і `GET /` (`:17`, заглушка), порт `PORT` або 4180 (`:26`), хост `127.0.0.1` (`:28`) |
-| Реєстр джерел | `lib/sources.js` | domain-registry | імпортується з `server.js:5` | `registerSource` (`:12`, перевіряє `id`/`label`/`home`), `getSource` (`:20`), `listSources` (`:26`). Задокументований контракт адаптера: `{ id, label, home(), listSessions(), readSession(id) }` (`:7-8`) |
-| Адаптер Claude | `lib/claude/index.js` | infra-adapter | імпортується з `server.js:4`, реєструється на імпорті (`:42`) | `claudeHome()` (`:34`), `projectsDir()` (`:38`), обʼєкт `claude` (`:42-46`). `listSessions` / `readSession` ще не реалізовані |
+| Реєстр джерел | `lib/sources.js` | domain-registry | імпортується з `server.js:5` | `registerSource` (`:12`, перевіряє лише `id`/`label`/`home`, `:13`), `getSource` (`:20`), `listSources` (`:26`). Контракт адаптера `{ id, label, home(), listSessions(), readSession(id) }` існує лише в коментарі (`:7-8`) |
+| Адаптер Claude | `lib/claude/index.js` | infra-adapter | імпортується з `server.js:4`, реєструється на імпорті (`:14-18`) | `claudeHome()` (`:6`), `projectsDir()` (`:10`), обʼєкт `claude` (`:14-18`). Імпортує лише `node:os` і `node:path`, `node:fs` не використовує. `listSessions` / `readSession` ще не реалізовані, і `registerSource` їх не вимагає |
 | HTML-шар | `views/layout.js` | view | імпортується з `server.js:6` | `esc` (`:3`), `icon` (`:40`), `layout` (`:58`, CSP `:66`), `empty` (`:96`). Нічого не імпортує; карта шару у `views/AGENTS.md` |
 | Статика | `public/` | frontend assets | `server.js:11` | `style.css` (токени й компоненти), `theme.js` (тема до першого малювання) |
-| Скрипти | `scripts/` | tooling (`.mjs`) | `package.json:11-17` | `demo.mjs` (`startDemo`), `pin-fixture-mtimes.mjs`, `verify-hook.mjs` (Stop-hook), `cert-check.mjs` |
+| Скрипти | `scripts/` | tooling (`.mjs`) | `package.json:11-17` | `demo.mjs` (`demoEnvironment` `:8`, `startDemo` `:12`, власний `app.listen` на `127.0.0.1` `:18`, бо `server.js` слухає лише при прямому запуску), `pin-fixture-mtimes.mjs`, `verify-hook.mjs` (Stop-hook), `cert-check.mjs` |
 | Тести | `test/` | tests | `package.json:16` | `*.test.js` це ворота; `helpers.js` (`startServer`, `fixtureHome`), `oracle.js` (підрахунки з диска); `*.check.js` лежать поза воротами |
-| Фікстури | `fixtures/claude-home/` | test data | `test/helpers.js:6`, `scripts/demo.mjs` | Синтетичні сесії замість особистої `~/.claude` |
+| Фікстури | `fixtures/claude-home/` | test data | `test/helpers.js:6`, `scripts/demo.mjs:6` | Синтетичні сесії замість особистої `~/.claude` |
 
 ## Conventions (cited — the rules a new feature must match)
 
-- **Module wiring / registration:** адаптер реєструє себе на імпорті через `registerSource()` (`lib/claude/index.js:42`); `server.js` імпортує адаптер (`server.js:4`), без цього рядка `listSources()` його мовчки не покаже (`AGENTS.md`, «Де що лежить»). Маршрути пишуться інлайн на `app` у `server.js` (`server.js:13`, `:17`), окремих router-модулів немає.
-- **Сторінки:** маршрут збирає `body` рядком і віддає `res.type('html').send(layout({ title, body }))` (`server.js:17-24`). Дані з диска проходять через `esc()` (`.claude/rules/views.md:7-8`), порожній стан рендерить `empty()` (`.claude/rules/views.md:10`, `views/layout.js:96`).
+- **Module wiring / registration:** адаптер реєструє себе на імпорті через `registerSource()` (`lib/claude/index.js:14`); `server.js` імпортує адаптер (`server.js:4`), без цього рядка `listSources()` його мовчки не покаже (`AGENTS.md`, «Де що лежить»). Маршрути пишуться інлайн на `app` у `server.js` (`server.js:13`, `:17`), окремих router-модулів немає.
+- **Сторінки:** маршрут збирає `body` рядком і віддає `res.type('html').send(layout({ title, body }))` (`server.js:17-24`). За правилом дані з диска проходять через `esc()` (`.claude/rules/views.md:7-8`); у коді єдиний такий випадок `esc(claudeHome())` у `GET /` (`server.js:21`). Порожній стан рендерить `empty()` (`.claude/rules/views.md:10`, `views/layout.js:96`).
 - **Error handling:** `throw new Error('текст')`, без кодів і власних класів (`.claude/rules/javascript.md:9`), напр. `lib/sources.js:14`, `:22`. `catch` пишеться без привʼязки й повертає дефолт (`.claude/rules/javascript.md:10`), напр. `public/theme.js:8`.
-- **IDs:** id джерела це рядок (`'claude'`, `lib/claude/index.js:43`); id сесії це імʼя файлу `<sessionId>.jsonl` (`CONTEXT.md`). Генератора id немає.
+- **IDs:** id джерела це рядок (`'claude'`, `lib/claude/index.js:15`); id сесії це імʼя файлу `<sessionId>.jsonl` (`CONTEXT.md`). Генератора id немає.
 - **Модулі:** тільки named exports, класів немає, стан у замиканні (`Map` у `lib/sources.js:10`), префікс `node:` для вбудованих модулів, лише синхронний `node:fs` (`.claude/rules/javascript.md:5-8`).
 - **Persistence / DB access:** бази немає. Єдине джерело даних це `CLAUDE_HOME` на диску, лише читання (`docs/adr/0001-read-only-agent-home-closed-field-list.md`). Переліки будуються з метаданих (імʼя, розмір, mtime), вміст JSONL читається лише там, де цього вимагає специфікація фічі (`AGENTS.md`, «Межі»).
 - **Migrations:** немає (ні БД, ні теки міграцій). Сховище самого дашборду за ADR-0002 буде одним JSON-файлом поза домашньою текою агента; у коді його ще немає (`docs/adr/0002-dashboard-store-outside-agent-home.md`).
 - **Tests:** `node:test` + `node:assert/strict` (`.claude/rules/tests.md:7`, `test/skeleton.test.js:1-2`). Імпорт `test/helpers.js` ставить `CLAUDE_HOME` на фікстури (`test/helpers.js:9`). `startServer()` слухає порт 0 на `127.0.0.1` (`test/helpers.js:11-24`). Підрахунки з диска роблять чистим Node через `test/oracle.js`, shell-утиліти не використовуються (`.claude/rules/tests.md:11`).
-- **Inter-module communication:** лише прямі ES-імпорти (`server.js:4-6`, `lib/claude/index.js:32`). Подій і DI немає.
-- **Безпека / конфіг:** строгий CSP у `<meta>` у `layout()` (`views/layout.js:66`) і привʼязка до `127.0.0.1` (`server.js:28`) без рішення людини не послаблюються (`AGENTS.md`, «Межі»). Змінні середовища: `CLAUDE_HOME` (`lib/claude/index.js:35`), `PORT` (`server.js:26`).
+- **Inter-module communication:** лише прямі ES-імпорти (`server.js:4-6`, `lib/claude/index.js:4`). Подій і DI немає.
+- **Безпека / конфіг:** строгий CSP у `<meta>` у `layout()` (`views/layout.js:66`) і привʼязка до `127.0.0.1` (`server.js:28`) без рішення людини не послаблюються (`AGENTS.md`, «Межі»). Змінні середовища: `CLAUDE_HOME` (`lib/claude/index.js:7`), `PORT` (`server.js:26`).
 - **UI / styling:** server-rendered HTML-рядки + один `public/style.css` на CSS-змінних, без фреймворку і збірки (`.claude/rules/views.md:11`). Деталі нижче, у §Frontend / UI foundation.
 
 ## Datastores
 
 | Store | Engine | Accessed via | Notes |
 |---|---|---|---|
-| Домашня тека агента (`CLAUDE_HOME` або `~/.claude`, сесії в `projects/`) | файлова система | `lib/claude/index.js:34-39`, синхронний `node:fs` | Лише читання, закритий перелік полів журналу (ADR-0001). Читань у коді ще немає, є лише шляхи |
+| Домашня тека агента (`CLAUDE_HOME` або `~/.claude`, сесії в `projects/`) | файлова система | `lib/claude/index.js:6-12`, лише шляхи (`node:os`, `node:path`) | Лише читання, закритий перелік полів журналу (ADR-0001). Читань через `node:fs` у коді ще немає |
 | Мемо статистики | памʼять процесу | — (ще не реалізовано) | ADR-0006: ключ path/size/mtime, кешу на диску немає |
 | Сховище дашборду (назви сесій) | один JSON-файл поза `CLAUDE_HOME` | — (ще не реалізовано) | ADR-0002; за роадмапом `lib/store.js` у кроці 1 |
 
@@ -87,15 +87,15 @@ C4Container
 - **Styling approach:** один vanilla CSS-файл, підключений у `layout()` (`views/layout.js:70`). Сторінка токенів заново не оголошує (`public/style.css:1-2`), inline-стилі заборонені CSP (`.claude/rules/views.md:9`).
 - **Shared primitives:** `layout()`, `esc()`, `empty()`, `icon()` у `views/layout.js`. CSS-класи вже є в `public/style.css`: `.sub` (`:232`), `.toolbar` (`:236`), `.segmented` (`:246`), `.search` (`:264`), `.stats`/`.stat` (`:300-317`), `.panel` (`:319`), `.chart*` (`:325-345`), `.spark` (`:366`), `.note`/`.empty` (`:397-411`), `.table-wrap` (`:414`), `.mark` (`:440-445`).
 - **State / data-fetching:** клієнтського стану немає. Стан сторінки живе в query string (ADR-0003). `public/theme.js` тримає лише тему в `localStorage` (`agent-ops-theme`, `public/theme.js:5`) і застосовує її до першого малювання; `layout()` підключає скрипт перед стилями (`views/layout.js:69-70`).
-- **Closest UI precedent:** єдиний справжній екран це заглушка `GET /` (`server.js:17-24`): `h1` + `.sub` + `empty()`. Компоненти таблиці, стат-смуги й графіка вже є в CSS, але в коді ще не використовуються.
+- **Closest UI precedent:** єдиний справжній екран це заглушка `GET /` (`server.js:17-24`): `h1` + `.sub` + `empty()`. Він не передає в `layout()` параметри `source` і `home` (`views/layout.js:58-60`), тому бейдж джерела й рядок «Reading …» у футері зараз не рендеряться; шлях виводиться в `.sub` (`server.js:21`). Компоненти таблиці, стат-смуги й графіка вже є в CSS, але в коді ще не використовуються.
 
 ## Where things live / closest precedents
 
-- Нове джерело (інший coding-агент) → `lib/<vendor>/index.js` з викликом `registerSource()` за зразком `lib/claude/index.js:42-46` і рядок імпорту в `server.js` (як `server.js:4`). Розширення контракту адаптера роадмап віддає кроку `codex-source` (`docs/roadmap.md`, крок 5).
+- Нове джерело (інший coding-агент) → `lib/<vendor>/index.js` з викликом `registerSource()` за зразком `lib/claude/index.js:14-18` і рядок імпорту в `server.js` (як `server.js:4`). Розширення контракту адаптера роадмап віддає кроку `codex-source` (`docs/roadmap.md`, крок 5).
 - Новий маршрут / сторінка → `app.get(...)` у `server.js` між `:17` і `:26` за зразком `server.js:17-24`; HTML сторінки виноситься у власний `views/<page>.js`, який збирає `body` для `layout()` (роадмап, хвиля 1: `views/session-index.js`).
 - Новий JSON-ендпоінт → за зразком `GET /api/health` (`server.js:13-15`), поля перелічуються явно.
 - Новий UI-компонент → складається з канону `docs/design-system.md` і класів `public/style.css`; новий компонент оголошується як `NEW: <name>` і реєструється в каноні.
-- Тест маршруту → `test/<feature>.test.js` за зразком `test/skeleton.test.js:5-27` (`startServer()` + `srv.text` / `srv.json`), очікування з диска рахує `test/oracle.js`.
+- Тест маршруту → `test/<feature>.test.js` за зразком `test/skeleton.test.js:5-27` (`startServer()` + `srv.text` / `srv.json`, `srv.get` для статики `:25`), очікування з диска рахує `test/oracle.js`.
 
 ## Constraints & known tech-debt
 
@@ -104,9 +104,10 @@ C4Container
 - Нові залежності, UI-фреймворк чи збірка фронтенду, послаблення CSP або відвʼязка від `127.0.0.1` можливі лише за рішенням людини (`AGENTS.md` «Межі»).
 - Тести мають проходити на Windows, macOS і Linux, тому shell-утиліт у тестах немає (`.claude/rules/tests.md:11`). Git не зберігає mtime, тож перед тестами треба запускати `pin-fixture-mtimes` (`.claude/rules/tests.md:12`).
 - Борг: контракт адаптера в коментарі (`lib/sources.js:7-8`) обіцяє `listSessions()` / `readSession(id)`, але `registerSource` їх не перевіряє (`:13`), а адаптер Claude їх не реалізує. Роадмап планує інший контракт (`scan`, `readHead`, `readStats`, `readTimeline`, `readExtras`, крок 5), тож коментар застарів.
+- Борг: коментар `lib/sources.js:3-5` каже, що дашборд ніколи не імпортує адаптер напряму і `server.js` при новому адаптері не змінюється. Насправді `server.js:4` імпортує `claudeHome` з адаптера й викликає його в обхід реєстру (`/api/health` `:14`, `GET /` `:21`), а новий адаптер треба дописати імпортом у `server.js` (`AGENTS.md`, «Де що лежить»).
 - `docs/features/session-index/` містить лише `.size` і `.route`, специфікації ще немає. `NAV` у `views/layout.js` має один пункт.
 - Відкрите питання D6 з роадмапу: швидкість першого читання сотень журналів на справжній домашній теці не перевірена.
 
 ## Reconciliation with the authored architecture doc
 
-Окремого `docs/architecture.md` немає. Авторські джерела: `AGENTS.md` (межі, конвенції, де що лежить), `CONTEXT.md` (словник), `docs/adr/0001…0007`, `docs/design-system.md`, `docs/roadmap.md`. Карта з ними узгоджена, розходжень із кодом не знайдено. Частину рішень ADR у коді ще не втілено: сховище дашборду (0002), мемо (0006), таблиця цін (0007). Їх тут позначено як «ще не реалізовано», а не як дрейф. Єдина розбіжність усередині коду це застарілий коментар контракту в `lib/sources.js:7-8` (див. Constraints).
+Окремого `docs/architecture.md` немає. Авторські джерела: `AGENTS.md` (межі, конвенції, де що лежить), `CONTEXT.md` (словник), `docs/adr/0001…0007`, `docs/design-system.md`, `docs/roadmap.md`. Карта з ними узгоджена, розходжень із кодом не знайдено. Частину рішень ADR у коді ще не втілено: сховище дашборду (0002), мемо (0006), таблиця цін (0007). Їх тут позначено як «ще не реалізовано», а не як дрейф. Усередині коду є дві розбіжності між коментарем і кодом: застарілий контракт адаптера в `lib/sources.js:7-8` і твердження про непрямий доступ до адаптера в `lib/sources.js:3-5` (обидві в Constraints).
