@@ -1,0 +1,381 @@
+{
+  "slug": "session-index",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Оновити AGENTS.md §Межі під читання полів журналу й сховище назв",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-23"
+      ],
+      "dod": "Обидва погоджені пункти стоять в AGENTS.md §Межі дослівно, а npm run verify зелений.",
+      "files_hint": [
+        "AGENTS.md"
+      ],
+      "file": "docs/features/session-index/tasks/update-agents-boundaries.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Ізолювати AGENT_OPS_HOME і поточний час у тестах та demo, додати будівник тимчасової домашньої теки",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-23"
+      ],
+      "dod": "test/env.test.js доводить, що тести й demo задають власні AGENT_OPS_HOME поза CLAUDE_HOME, а хелпер тимчасової теки працює.",
+      "files_hint": [
+        "test/helpers.js",
+        "test/temp-home.js",
+        "scripts/demo.mjs",
+        "test/env.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/isolate-test-and-demo-env.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Сканувати проєкти й сесії лише з метаданих із межею посилань",
+      "layer": "infra",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-14",
+        "AC-22",
+        "AC-24",
+        "AC-25",
+        "AC-26"
+      ],
+      "dod": "test/scan.test.js проходить для чотирьох станів, вкладених файлів, посилань усередину й назовні та нечитабельного проєкту; scan.js не читає вмісту файлів.",
+      "files_hint": [
+        "lib/claude/scan.js",
+        "test/scan.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/scan-session-metadata.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Звести один журнал до дозволених полів у lib/claude/journal.js",
+      "layer": "infra",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-15",
+        "AC-25"
+      ],
+      "dod": "test/journal.test.js проходить, а результат summarizeJournal для маркерних даних не містить маркерів із жодного поля, крім cwd і aiTitle.",
+      "files_hint": [
+        "lib/claude/journal.js",
+        "test/journal.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/summarize-journal-file.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Читати журнали через мемо в памʼяті з виселенням і лічильником читань",
+      "layer": "infra",
+      "deps": [
+        "T3",
+        "T4"
+      ],
+      "acs": [
+        "AC-25"
+      ],
+      "dod": "test/journal-memo.test.js доводить 0 повторних читань незмінених файлів, перечитування змінених, виселення і повторну спробу після невдачі.",
+      "files_hint": [
+        "lib/claude/journal.js",
+        "test/journal-memo.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/memoize-journal-summaries.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Додати атомарне сховище власних назв lib/store.js",
+      "layer": "infra",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-17",
+        "AC-18"
+      ],
+      "dod": "test/store.test.js проходить для відсутнього, пошкодженого й нечитабельного файла, межі 120 code points, збою до rename і теки всередині CLAUDE_HOME.",
+      "files_hint": [
+        "lib/store.js",
+        "test/store.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/add-label-store.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Перевіряти Host і Origin, ставити X-Frame-Options і безпечний обробник помилок",
+      "layer": "ports",
+      "deps": [],
+      "acs": [
+        "AC-19",
+        "AC-27"
+      ],
+      "dod": "test/request-guard.test.js проходить для чужого Host, чужого, відсутнього, null і правильного Origin та заголовка X-Frame-Options; skeleton-тести зелені без змін.",
+      "files_hint": [
+        "server.js",
+        "test/request-guard.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/guard-host-and-origin.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Агрегувати період, фільтр проєкту, числа зверху й денні ряди в lib/dashboard.js",
+      "layer": "app",
+      "deps": [
+        "T3",
+        "T4"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-04",
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "test/dashboard-period.test.js проходить для AC-01, AC-02, AC-04, AC-07, AC-08, а lib/dashboard.js не імпортує node:fs.",
+      "files_hint": [
+        "lib/dashboard.js",
+        "test/dashboard-period.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/aggregate-period-and-filter.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Рахувати назви, ранги й кольори проєктів, спарклайни та частки моделей",
+      "layer": "app",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-09"
+      ],
+      "dod": "test/dashboard-projects.test.js проходить для AC-05, AC-06 і AC-09, включно з нічиєю в рангу та нульовими токенами.",
+      "files_hint": [
+        "lib/dashboard.js",
+        "test/dashboard-projects.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/derive-projects-and-models.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Побудувати перелік сесій: назви, стабільний порядок, ліміт і пошук",
+      "layer": "app",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-15"
+      ],
+      "dod": "test/dashboard-list.test.js проходить для AC-10, AC-11, AC-12, AC-13 і AC-15.",
+      "files_hint": [
+        "lib/dashboard.js",
+        "test/dashboard-list.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/build-session-list-model.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Відрендерити числа, перемикачі, моделі, таблицю проєктів і стани сторінки",
+      "layer": "ui",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-09",
+        "AC-24",
+        "AC-26"
+      ],
+      "dod": "test/view-overview.test.js проходить для чисел, перемикача, фільтра, позначки похідного шляху, моделей, станів і екранування.",
+      "files_hint": [
+        "views/session-index.js",
+        "public/style.css",
+        "test/view-overview.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/render-overview-and-states.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Відрендерити два денні графіки з легендою та підказками chart-tip.js",
+      "layer": "ui",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "test/view-charts.test.js перевіряє кількість стовпчиків для 7, 30 і 90 днів, текстовий підпис кожного, вміст data-tip і обидва пояснення.",
+      "files_hint": [
+        "views/session-index.js",
+        "public/chart-tip.js",
+        "public/style.css",
+        "test/view-charts.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/render-daily-charts.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Відрендерити перелік сесій із пошуком і лімітом",
+      "layer": "ui",
+      "deps": [
+        "T10",
+        "T11"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-10",
+        "AC-13",
+        "AC-15"
+      ],
+      "dod": "test/view-list.test.js перевіряє колонки, три види назв, форму пошуку, стан без збігів, посилання All N та екранування.",
+      "files_hint": [
+        "views/session-index.js",
+        "public/style.css",
+        "test/view-list.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/render-session-list.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Підключити GET / до сканування, мемо, сховища, агрегації та вигляду",
+      "layer": "wiring",
+      "deps": [
+        "T5",
+        "T6",
+        "T7",
+        "T10",
+        "T12",
+        "T13"
+      ],
+      "acs": [
+        "AC-14",
+        "AC-22",
+        "AC-24",
+        "AC-25",
+        "AC-26",
+        "AC-27"
+      ],
+      "dod": "test/dashboard-route.test.js проходить на фікстурах і тимчасових теках, доводить 0 повторних читань, а npm run verify зелений.",
+      "files_hint": [
+        "server.js",
+        "test/dashboard-route.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/wire-dashboard-route.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Додати сторінку й POST-маршрут власної назви",
+      "layer": "ports",
+      "deps": [
+        "T14"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-19",
+        "AC-20"
+      ],
+      "dod": "test/rename-route.test.js проходить для AC-16–AC-20, включно з пошуком за новою назвою та читанням назви зі сховища новим процесом.",
+      "files_hint": [
+        "views/rename.js",
+        "server.js",
+        "public/style.css",
+        "test/rename-route.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/add-rename-flow.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Перевірити наскрізно приватність, незмінність домашньої теки, оболонку й тему",
+      "layer": "tests",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-21",
+        "AC-23",
+        "AC-27"
+      ],
+      "dod": "test/boundaries.test.js зелений: 0 маркерів на сторінках і у виводі, домашня тека незмінна, CSP і health ті самі; результат ручної перевірки AC-21 записано.",
+      "files_hint": [
+        "test/boundaries.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/verify-boundaries-end-to-end.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Додати скрипт заміру першого відкриття головної (D6)",
+      "layer": "tests",
+      "deps": [
+        "T14"
+      ],
+      "acs": [
+        "AC-23"
+      ],
+      "dod": "test/measure.test.js доводить, що на фікстурах вивід містить лише кількість сесій і час.",
+      "files_hint": [
+        "scripts/measure-first-open.mjs",
+        "test/measure.test.js"
+      ],
+      "file": "docs/features/session-index/tasks/add-first-open-measurement.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Оновити design-system і views/AGENTS.md та виконати ручні перевірки вигляду",
+      "layer": "docs",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Документи відповідають коду, а результати трьох ручних перевірок записані такими, якими вони були.",
+      "files_hint": [
+        "docs/design-system.md",
+        "views/AGENTS.md",
+        "public/style.css"
+      ],
+      "file": "docs/features/session-index/tasks/sync-docs-and-manual-checks.md",
+      "status": "todo"
+    }
+  ]
+}
