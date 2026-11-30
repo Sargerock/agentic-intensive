@@ -176,7 +176,7 @@
         "test/dashboard-projects.test.js"
       ],
       "file": "docs/features/session-index/tasks/derive-projects-and-models.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

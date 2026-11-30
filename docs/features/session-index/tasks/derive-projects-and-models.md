@@ -9,8 +9,8 @@ files_hint: ["lib/dashboard.js","test/dashboard-projects.test.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Рахувати назви, ранги й кольори проєктів, спарклайни та частки моделей
