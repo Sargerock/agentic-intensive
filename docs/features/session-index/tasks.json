@@ -76,7 +76,7 @@
         "test/journal.test.js"
       ],
       "file": "docs/features/session-index/tasks/summarize-journal-file.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

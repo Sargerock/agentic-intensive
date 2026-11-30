@@ -9,8 +9,8 @@ files_hint: ["lib/claude/journal.js","test/journal.test.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Звести один журнал до дозволених полів у lib/claude/journal.js

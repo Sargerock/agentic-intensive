@@ -11,7 +11,7 @@
 | T1 | [Оновити AGENTS.md §Межі під читання полів журналу й сховище назв](./update-agents-boundaries.md) | docs | maintainer | S | — | done | COMMIT |
 | T2 | [Ізолювати AGENT_OPS_HOME і поточний час у тестах та demo, додати будівник тимчасової домашньої теки](./isolate-test-and-demo-env.md) | tests | maintainer | S | — | done | COMMIT |
 | T3 | [Сканувати проєкти й сесії лише з метаданих із межею посилань](./scan-session-metadata.md) | infra | maintainer | M | T2 | done | COMMIT |
-| T4 | [Звести один журнал до дозволених полів у lib/claude/journal.js](./summarize-journal-file.md) | infra | maintainer | M | T1, T2 | todo | — |
+| T4 | [Звести один журнал до дозволених полів у lib/claude/journal.js](./summarize-journal-file.md) | infra | maintainer | M | T1, T2 | done | COMMIT |
 | T5 | [Читати журнали через мемо в памʼяті з виселенням і лічильником читань](./memoize-journal-summaries.md) | infra | maintainer | S | T3, T4 | todo | — |
 | T6 | [Додати атомарне сховище власних назв lib/store.js](./add-label-store.md) | infra | maintainer | M | T1, T2 | todo | — |
 | T7 | [Перевіряти Host і Origin, ставити X-Frame-Options і безпечний обробник помилок](./guard-host-and-origin.md) | ports | maintainer | M | — | todo | — |
