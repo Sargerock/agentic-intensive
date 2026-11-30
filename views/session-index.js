@@ -31,7 +31,7 @@ const href = (params, overrides) => esc(`/${queryString(params, overrides)}`);
 // and tooltips, as markup on the page.
 const projectText = (project, value = project.name) => `${value}${project.derived ? '*' : ''}`;
 const derivedMark = (project) => (project.derived ? `<span class="derived" title="${DERIVED_HINT}">*</span>` : '');
-const projectNameHtml = (project) => `${esc(project.name)}${derivedMark(project)}`;
+export const projectNameHtml = (project) => `${esc(project.name)}${derivedMark(project)}`;
 const markClass = (project) => (project.mark === null ? 'mark-other' : `mark-${project.mark}`);
 const mark = (className) => `<span class="mark ${className}"></span>`;
 

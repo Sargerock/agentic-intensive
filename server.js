@@ -4,11 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { claude, claudeHome, projectsDir } from './lib/claude/index.js';
 import { loadSummaries } from './lib/claude/journal.js';
 import { scanSessions } from './lib/claude/scan.js';
-import { buildDashboard } from './lib/dashboard.js';
+import { buildDashboard, describeProjects, readParams, titleOf } from './lib/dashboard.js';
 import { listSources } from './lib/sources.js';
-import { readLabels } from './lib/store.js';
+import { readLabels, saveLabel } from './lib/store.js';
 import { layout } from './views/layout.js';
-import { renderDashboard, renderState, DASHBOARD_HEAD } from './views/session-index.js';
+import { renderRename, renderSessionNotFound } from './views/rename.js';
+import { queryString, renderDashboard, renderState, DASHBOARD_HEAD } from './views/session-index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const app = express();
@@ -69,6 +70,78 @@ app.get('/', (req, res) => {
   const model = buildDashboard({ scan, summaries, labels: readLabels(), query: req.query, now: app.locals.now() });
   page(res, renderDashboard(model), { head: DASHBOARD_HEAD });
 });
+
+const SAVE_ERRORS = {
+  'no-label': { status: 400, message: 'No name was sent, so nothing was changed.' },
+  'too-long': { status: 400, message: 'The name must be at most 120 characters.' },
+  'write-failed': { status: 500, message: 'The name was not saved. Check the dashboard store directory (AGENT_OPS_HOME).' },
+};
+
+// The id is only compared with scanned file names, never joined into a path. Both addresses are
+// rebuilt from the known parameters, so an address sent with the request is never followed.
+function findSession(req) {
+  const scan = scanSessions(projectsDir());
+  const query = queryString(readParams(req.query, scan).params);
+  return {
+    scan,
+    session: scan.sessions.find((s) => s.id === req.params.id),
+    back: `/${query}`,
+    action: `/sessions/${encodeURIComponent(req.params.id)}/rename${query}`,
+  };
+}
+
+// The rename page for a session that exists, with an explanation if saving failed.
+function sendRenameForm(res, { scan, session, back, action }, { typed, failure } = {}) {
+  const summaries = loadSummaries(scan.sessions);
+  const labels = readLabels();
+  const own = Object.hasOwn(labels, session.id) ? labels[session.id] : '';
+  const view = {
+    id: session.id,
+    ...titleOf(session, summaries, labels),
+    project: describeProjects(scan, summaries).get(session.projectDir),
+  };
+  const { status = 200, message = '' } = SAVE_ERRORS[failure] ?? {};
+  res.status(status);
+  page(res, renderRename({ session: view, value: typed ?? own, error: message, action, back }));
+}
+
+const sendNotFound = (res, { back }) => page(res.status(404), renderSessionNotFound({ back }));
+
+app.get('/sessions/:id/rename', (req, res) => {
+  const found = findSession(req);
+  if (found.session) sendRenameForm(res, found);
+  else sendNotFound(res, found);
+});
+
+function saveName(req, res) {
+  const found = findSession(req);
+  if (!found.session) {
+    sendNotFound(res, found);
+    return;
+  }
+  const typed = req.body?.label;
+  if (typeof typed !== 'string') {
+    sendRenameForm(res, found, { failure: 'no-label' });
+    return;
+  }
+  const saved = saveLabel(found.session.id, typed);
+  if (saved.ok) res.redirect(303, found.back);
+  else sendRenameForm(res, found, { typed, failure: saved.reason });
+}
+
+// A body over the limit can only be a name that is far too long.
+function explainOversizedName(error, req, res, next) {
+  if (error?.type !== 'entity.too.large') {
+    next(error);
+    return;
+  }
+  const found = findSession(req);
+  if (found.session) sendRenameForm(res, found, { failure: 'too-long' });
+  else sendNotFound(res, found);
+}
+
+// The only write the app accepts; the guard above has already checked Host and Origin.
+app.post('/sessions/:id/rename', express.urlencoded({ extended: false, limit: '8kb' }), saveName, explainOversizedName);
 
 app.use(handleError);
 

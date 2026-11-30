@@ -319,7 +319,7 @@
         "test/rename-route.test.js"
       ],
       "file": "docs/features/session-index/tasks/add-rename-flow.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",

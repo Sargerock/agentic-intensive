@@ -9,8 +9,8 @@ files_hint: ["views/rename.js","server.js","public/style.css","test/rename-route
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Додати сторінку й POST-маршрут власної назви
