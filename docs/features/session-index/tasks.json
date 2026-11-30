@@ -156,7 +156,7 @@
         "test/dashboard-period.test.js"
       ],
       "file": "docs/features/session-index/tasks/aggregate-period-and-filter.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

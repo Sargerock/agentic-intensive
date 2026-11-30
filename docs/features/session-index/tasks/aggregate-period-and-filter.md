@@ -9,8 +9,8 @@ files_hint: ["lib/dashboard.js","test/dashboard-period.test.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Агрегувати період, фільтр проєкту, числа зверху й денні ряди в lib/dashboard.js
