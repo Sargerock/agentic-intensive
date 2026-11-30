@@ -338,7 +338,7 @@
         "test/boundaries.test.js"
       ],
       "file": "docs/features/session-index/tasks/verify-boundaries-end-to-end.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",
