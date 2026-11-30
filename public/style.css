@@ -11,12 +11,13 @@
   /* ink */
   --text: #16202a;
   --text-soft: #46525d;
-  --muted: #6b7782;
+  --muted: #5c6772;
 
   /* accent: petrol, used for links, focus and the active control */
   --accent: #0f6e6b;
   --accent-strong: #0b5450;
   --accent-tint: #e1f1ef;
+  --on-accent: #ffffff;
 
   /* status */
   --warn: #8a5300;
@@ -26,7 +27,7 @@
   --good: #1f7a46;
   --good-tint: #e3f4ea;
 
-  /* project marks: six slots for the six busiest projects, assigned by rank (lib/claude assignColors) */
+  /* project marks: six slots for the six busiest projects, assigned by rank (lib/dashboard.js) */
   --mark-0: #0f8f85;
   --mark-1: #6b4fbb;
   --mark-2: #c2410c;
@@ -84,7 +85,7 @@
   --dark-line-strong: #46515d;
   --dark-text: #e7ebef;
   --dark-text-soft: #b5bec8;
-  --dark-muted: #8b96a2;
+  --dark-muted: #97a2ae;
   --dark-accent: #3fbfb3;
   --dark-accent-strong: #74d6cc;
   --dark-accent-tint: #173a38;
@@ -100,7 +101,7 @@
     --bg: var(--dark-bg); --surface: var(--dark-surface); --surface-sunken: var(--dark-surface-sunken);
     --line: var(--dark-line); --line-strong: var(--dark-line-strong);
     --text: var(--dark-text); --text-soft: var(--dark-text-soft); --muted: var(--dark-muted);
-    --accent: var(--dark-accent); --accent-strong: var(--dark-accent-strong); --accent-tint: var(--dark-accent-tint);
+    --accent: var(--dark-accent); --accent-strong: var(--dark-accent-strong); --accent-tint: var(--dark-accent-tint); --on-accent: var(--dark-bg);
     --warn: var(--dark-warn); --warn-tint: var(--dark-warn-tint); --bad: var(--dark-bad); --bad-tint: var(--dark-bad-tint);
     --good: var(--dark-good); --good-tint: var(--dark-good-tint);
     --mark-0: #22a196; --mark-1: #9478e6; --mark-2: #d6663c; --mark-3: #4794d9; --mark-4: #d258ab; --mark-5: #7fa32e;
@@ -114,7 +115,7 @@
   --bg: var(--dark-bg); --surface: var(--dark-surface); --surface-sunken: var(--dark-surface-sunken);
   --line: var(--dark-line); --line-strong: var(--dark-line-strong);
   --text: var(--dark-text); --text-soft: var(--dark-text-soft); --muted: var(--dark-muted);
-  --accent: var(--dark-accent); --accent-strong: var(--dark-accent-strong); --accent-tint: var(--dark-accent-tint);
+  --accent: var(--dark-accent); --accent-strong: var(--dark-accent-strong); --accent-tint: var(--dark-accent-tint); --on-accent: var(--dark-bg);
   --warn: var(--dark-warn); --warn-tint: var(--dark-warn-tint); --bad: var(--dark-bad); --bad-tint: var(--dark-bad-tint);
   --good: var(--dark-good); --good-tint: var(--dark-good-tint);
   --mark-0: #22a196; --mark-1: #9478e6; --mark-2: #d6663c; --mark-3: #4794d9; --mark-4: #d258ab; --mark-5: #7fa32e;
@@ -278,7 +279,7 @@ h2 { font-size: var(--size-lg); font-weight: 600; margin: var(--s6) 0 var(--s3);
   border: 1px solid var(--accent);
   border-radius: var(--radius);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: 600 var(--size-sm)/1.5 var(--font-ui);
   cursor: pointer;
 }
@@ -398,7 +399,7 @@ tr:hover .rename-link, .rename-link:focus-visible { visibility: visible; }
 .rename .actions { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }
 .rename button {
   padding: var(--s2) var(--s4); border: 1px solid var(--accent); border-radius: var(--radius);
-  background: var(--accent); color: #fff; font: 600 var(--size-sm)/1.5 var(--font-ui); cursor: pointer;
+  background: var(--accent); color: var(--on-accent); font: 600 var(--size-sm)/1.5 var(--font-ui); cursor: pointer;
 }
 .rename button.secondary { background: var(--surface); color: var(--accent-strong); }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--s1) var(--s4); margin-top: var(--s5); max-width: 40rem; }
@@ -473,7 +474,9 @@ td.when { white-space: nowrap; }
   .stat { flex-basis: 50%; }
   .stat:nth-child(2n) { border-right: 0; }
   .rename-link { visibility: visible; }
-  .project-path { max-width: 100%; }
+  .project { flex-wrap: wrap; max-width: 100%; }
+  .project-path { max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .project-name + .project-path { margin-left: 0; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   table, tbody, tr, td { display: block; }
   tr { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
