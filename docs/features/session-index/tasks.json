@@ -116,7 +116,7 @@
         "test/store.test.js"
       ],
       "file": "docs/features/session-index/tasks/add-label-store.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

@@ -9,8 +9,8 @@ files_hint: ["lib/store.js","test/store.test.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Додати атомарне сховище власних назв lib/store.js
