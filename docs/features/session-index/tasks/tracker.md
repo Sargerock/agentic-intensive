@@ -24,7 +24,7 @@
 | T14 | [Підключити GET / до сканування, мемо, сховища, агрегації та вигляду](./wire-dashboard-route.md) | wiring | maintainer | M | T5, T6, T7, T10, T12, T13 | done | COMMIT |
 | T15 | [Додати сторінку й POST-маршрут власної назви](./add-rename-flow.md) | ports | maintainer | M | T14 | done | COMMIT |
 | T16 | [Перевірити наскрізно приватність, незмінність домашньої теки, оболонку й тему](./verify-boundaries-end-to-end.md) | tests | maintainer | M | T15 | done | COMMIT |
-| T17 | [Додати скрипт заміру першого відкриття головної (D6)](./add-first-open-measurement.md) | tests | maintainer | S | T14 | todo | — |
+| T17 | [Додати скрипт заміру першого відкриття головної (D6)](./add-first-open-measurement.md) | tests | maintainer | S | T14 | done | COMMIT |
 | T18 | [Оновити design-system і views/AGENTS.md та виконати ручні перевірки вигляду](./sync-docs-and-manual-checks.md) | docs | maintainer | S | T15 | todo | — |
 
 **Total:** 18 tasks, ~15.5 person-days.

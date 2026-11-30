@@ -9,8 +9,8 @@ files_hint: ["scripts/measure-first-open.mjs","test/measure.test.js"]
 owner: "maintainer"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — Додати скрипт заміру першого відкриття головної (D6)

@@ -356,7 +356,7 @@
         "test/measure.test.js"
       ],
       "file": "docs/features/session-index/tasks/add-first-open-measurement.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",
