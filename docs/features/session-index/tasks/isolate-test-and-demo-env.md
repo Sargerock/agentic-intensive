@@ -9,8 +9,8 @@ files_hint: ["test/helpers.js","test/temp-home.js","scripts/demo.mjs","test/env.
 owner: "maintainer"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Ізолювати AGENT_OPS_HOME і поточний час у тестах та demo, додати будівник тимчасової домашньої теки

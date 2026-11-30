@@ -32,7 +32,7 @@
         "test/env.test.js"
       ],
       "file": "docs/features/session-index/tasks/isolate-test-and-demo-env.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
