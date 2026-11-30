@@ -3,6 +3,8 @@
 import { empty, esc, icon } from './layout.js';
 
 const PERIODS = [7, 30, 90];
+// What the "All N" link asks for: the largest limit the address accepts.
+const MAX_ROWS = 1000;
 const DEFAULTS = { days: 30, project: null, limit: 50, q: '' };
 const DERIVED_HINT = 'Derived from the folder name';
 // The tooltips are the only thing on the page that needs a script.
@@ -250,7 +252,63 @@ function projectsPanel({ projects, params }) {
   return `<section class="panel" id="projects"><h2>${icon('project')}Projects</h2>${body}</section>`;
 }
 
-const hasDerived = ({ filter, projects }) => [filter, ...projects].some((project) => project?.derived);
+function formatSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  const [value, unit] = bytes < 1024 * 1024 ? [bytes / 1024, 'KB'] : [bytes / (1024 * 1024), 'MB'];
+  return `${value.toFixed(1)} ${unit}`;
+}
+
+// The machine's local date and time.
+function formatTime(ms) {
+  const date = new Date(ms);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+const SHORT_ID = 8;
+
+export function titleHtml({ title, titleKind, id }) {
+  if (titleKind === 'own') return `<span class="title named" title="Named by you">${esc(title)}</span>`;
+  if (titleKind === 'agent') return `<span class="title">${esc(title)}</span>`;
+  return `<span class="untitled">${esc(title)}</span> · <code title="${esc(id)}">${esc(id.slice(0, SHORT_ID))}</code>`;
+}
+
+function sessionRow(row, params) {
+  const rename = esc(`/sessions/${encodeURIComponent(row.id)}/rename${queryString(params)}`);
+  return `<tr>
+<td data-label="Session">${titleHtml(row)} <a class="rename-link" href="${rename}" aria-label="${esc(`Rename ${row.title}`)}">Rename</a></td>
+<td data-label="Project">${projectCell(row.project, params)}</td>
+<td class="num" data-label="Size">${formatSize(row.size)}</td>
+<td class="num when" data-label="Changed">${formatTime(row.mtimeMs)}</td>
+</tr>`;
+}
+
+// A plain GET form, so the search term lives in the address like every other choice.
+function searchForm(params) {
+  const hidden = [...new URLSearchParams(queryString(params, { q: '' }))]
+    .map(([name, value]) => `<input type="hidden" name="${name}" value="${esc(value)}">`).join('');
+  const clear = params.q ? `<a class="clear" href="${href(params, { q: '' })}">Clear</a>` : '';
+  return `<form class="search" method="get" action="/" role="search">${hidden}<input type="search" name="q" value="${esc(params.q)}" aria-label="Search sessions" placeholder="Title, project or id"><button type="submit">${icon('search')}Search</button>${clear}</form>`;
+}
+
+function sessionsPanel({ list, params }) {
+  const { rows, matched, total, limit } = list;
+  const counter = matched > rows.length ? `${number(rows.length)} of ${number(matched)}` : number(matched);
+  const all = matched > rows.length && limit < MAX_ROWS
+    ? `<span class="segmented"><a href="${href(params, { limit: MAX_ROWS })}">All ${number(matched)}</a></span>`
+    : '';
+  let body;
+  if (rows.length) {
+    body = table([['Session'], ['Project'], ['Size', 'num'], ['Changed', 'num']], rows.map((row) => sessionRow(row, params)));
+  } else if (total) {
+    body = `${empty('Nothing found.')}<p><a href="${href(params, { q: '' })}">Clear the search</a></p>`;
+  } else {
+    body = empty('No sessions in this project.');
+  }
+  return `<section class="panel" id="sessions"><div class="panel-head"><h2>${icon('sessions')}Sessions<span class="dim">${counter}</span></h2>${searchForm(params)}${all}</div>${body}</section>`;
+}
+
+const hasDerived = ({ filter, projects, list }) => [filter, ...projects, ...list.rows.map((row) => row.project)].some((project) => project?.derived);
 
 export function renderDashboard(model) {
   const footnote = hasDerived(model)
@@ -266,6 +324,7 @@ export function renderDashboard(model) {
     modelsPanel(model.models),
     `<div class="charts">${sessionsChart(model)}${tokensChart(model)}</div>`,
     projectsPanel(model),
+    sessionsPanel(model),
     footnote,
   ].join('\n');
 }

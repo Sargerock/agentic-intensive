@@ -267,7 +267,7 @@
         "test/view-list.test.js"
       ],
       "file": "docs/features/session-index/tasks/render-session-list.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",

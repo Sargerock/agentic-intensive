@@ -9,8 +9,8 @@ files_hint: ["views/session-index.js","public/style.css","test/view-list.test.js
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T13 — Відрендерити перелік сесій із пошуком і лімітом
