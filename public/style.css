@@ -443,6 +443,10 @@ td.when { white-space: nowrap; }
 .mark-3 { background: var(--mark-3); }
 .mark-4 { background: var(--mark-4); }
 .mark-5 { background: var(--mark-5); }
+/* Two classes, so the neutral mark beats the base .mark color above. */
+.mark.mark-other { background: var(--line-strong); }
+.derived { color: var(--muted); }
+.footnote { font-size: var(--size-sm); }
 
 /* ---- narrow screens: the table becomes a list of labelled rows ------------------- */
 @media (max-width: 720px) {

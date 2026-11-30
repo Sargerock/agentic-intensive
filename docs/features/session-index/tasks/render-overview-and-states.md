@@ -9,8 +9,8 @@ files_hint: ["views/session-index.js","public/style.css","test/view-overview.tes
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — Відрендерити числа, перемикачі, моделі, таблицю проєктів і стани сторінки

@@ -223,7 +223,7 @@
         "test/view-overview.test.js"
       ],
       "file": "docs/features/session-index/tasks/render-overview-and-states.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
