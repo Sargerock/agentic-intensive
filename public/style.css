@@ -342,6 +342,17 @@ h2 .dim { font-weight: 400; font-size: var(--size-md); margin-left: var(--s2); }
 .chart-tip li .num { margin-left: auto; color: var(--text-soft); }
 .chart-host > svg text { fill: var(--muted); font: var(--size-xs) var(--font-ui); }
 .chart .grid { stroke: var(--line); stroke-dasharray: 2 4; }
+.chart .hit { fill: transparent; }
+.chart .seg-0 { fill: var(--mark-0); }
+.chart .seg-1 { fill: var(--mark-1); }
+.chart .seg-2 { fill: var(--mark-2); }
+.chart .seg-3 { fill: var(--mark-3); }
+.chart .seg-4 { fill: var(--mark-4); }
+.chart .seg-5 { fill: var(--mark-5); }
+.chart .seg-other { fill: var(--line-strong); }
+.chart .seg-in { fill: var(--tok-in); }
+.chart .seg-out { fill: var(--tok-out); }
+.chart .seg-cache { fill: var(--tok-cache); }
 .chart .axis { stroke: var(--line-strong); }
 .chart .col:hover rect:not(.hit) { filter: brightness(0.85); }
 .chart .col:hover .hit { fill: var(--surface-sunken); }
@@ -368,6 +379,7 @@ tbody tr.on { background: var(--accent-tint); }
 .spark rect.hot { fill: var(--accent); }
 td.spark-cell { width: 176px; }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+.charts > .panel { min-width: 0; }
 .mark.swatch-out { background: var(--tok-out); }
 .mark.swatch-in { background: var(--tok-in); }
 .mark.swatch-cache { background: var(--tok-cache); }

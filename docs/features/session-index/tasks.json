@@ -244,7 +244,7 @@
         "test/view-charts.test.js"
       ],
       "file": "docs/features/session-index/tasks/render-daily-charts.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",

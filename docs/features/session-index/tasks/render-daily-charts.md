@@ -9,8 +9,8 @@ files_hint: ["views/session-index.js","public/chart-tip.js","public/style.css","
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T12 — Відрендерити два денні графіки з легендою та підказками chart-tip.js

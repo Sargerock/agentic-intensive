@@ -5,6 +5,8 @@ import { empty, esc, icon } from './layout.js';
 const PERIODS = [7, 30, 90];
 const DEFAULTS = { days: 30, project: null, limit: 50, q: '' };
 const DERIVED_HINT = 'Derived from the folder name';
+// The tooltips are the only thing on the page that needs a script.
+export const DASHBOARD_HEAD = '<script src="/chart-tip.js" defer></script>';
 
 const number = (value) => value.toLocaleString('en-US');
 const plural = (count, word) => `${number(count)} ${word}${count === 1 ? '' : 's'}`;
@@ -126,6 +128,110 @@ function sparkline(project, days) {
   return `<svg class="spark" viewBox="0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}" preserveAspectRatio="none" role="img" aria-label="${label}"><title>${label}</title>${bars}</svg>`;
 }
 
+const PLOT = { width: 520, height: 180, top: 18, bottom: 160 };
+const MAX_BAR = 24;
+const GAP = 2;
+const AXIS_LABELS = 5;
+const SESSIONS_HINT = 'A session counts on each active day, so the bars can add up to more than the total above.';
+
+// Noon keeps the calendar date whatever the zone does around midnight.
+function formatDay(date, options) {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(year, month - 1, day, 12).toLocaleDateString('en-US', options);
+}
+const longDay = (date) => formatDay(date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+const shortDay = (date) => formatDay(date, { month: 'short', day: 'numeric' });
+
+// column: { date, segments: [{ className, value }] bottom-up, subtitle, rows: [{ label, value, mark }] }
+function chartColumn(column, i, slot, max) {
+  const x = round(i * slot);
+  const width = round(Math.max(1, Math.min(MAX_BAR, slot - GAP)));
+  const barX = round(i * slot + (slot - width) / 2);
+  let base = PLOT.bottom;
+  const bars = column.segments.filter((segment) => segment.value > 0).map(({ className, value }) => {
+    const full = (value / max) * (PLOT.bottom - PLOT.top);
+    // The gap is cut out of the segment itself, so the stack still ends at its true height.
+    const gap = base === PLOT.bottom ? 0 : Math.min(GAP, Math.max(0, full - 1));
+    const height = Math.max(1, full - gap);
+    const y = base - gap - height;
+    base = y;
+    return `<rect class="${className}" x="${barX}" y="${round(y)}" width="${width}" height="${round(height)}"></rect>`;
+  }).join('');
+
+  const tip = { title: longDay(column.date), subtitle: column.subtitle, rows: column.rows };
+  const parts = column.rows.map((row) => `${row.label} ${row.value}`).join(', ');
+  const label = `${tip.title}: ${tip.subtitle}${parts ? ` (${parts})` : ''}`;
+  return `<g class="col" tabindex="0" role="img" data-tip="${esc(JSON.stringify(tip))}"><title>${esc(label)}</title><rect class="hit" x="${x}" y="${PLOT.top}" width="${round(slot)}" height="${PLOT.bottom - PLOT.top}"></rect>${bars}</g>`;
+}
+
+function chart({ id, heading, hint, columns, legend }) {
+  const heights = columns.map((column) => column.segments.reduce((total, s) => total + s.value, 0));
+  const max = Math.max(...heights);
+  const slot = PLOT.width / columns.length;
+  const step = Math.max(1, (columns.length - 1) / (AXIS_LABELS - 1));
+  const labelled = [...new Set(Array.from({ length: AXIS_LABELS }, (_, i) => Math.min(columns.length - 1, Math.round(i * step))))];
+  const dates = labelled.map((i) => {
+    const anchor = i === 0 ? 'start' : i === columns.length - 1 ? 'end' : 'middle';
+    const x = i === 0 ? 0 : i === columns.length - 1 ? PLOT.width : round((i + 0.5) * slot);
+    return `<text x="${x}" y="${PLOT.height - 4}" text-anchor="${anchor}">${shortDay(columns[i].date)}</text>`;
+  }).join('');
+
+  return `<section class="panel" id="${id}"><h2>${icon('chart')}${heading}</h2>
+<p class="chart-note dim">${hint}</p>
+<div class="chart-host"><svg class="chart" viewBox="0 0 ${PLOT.width} ${PLOT.height}" role="group" aria-label="${heading}">
+<line class="grid" x1="0" x2="${PLOT.width}" y1="${PLOT.top}" y2="${PLOT.top}"></line>
+<text x="0" y="${PLOT.top - 5}">${number(max)}</text>
+<line class="axis" x1="0" x2="${PLOT.width}" y1="${PLOT.bottom}" y2="${PLOT.bottom}"></line>
+${columns.map((column, i) => chartColumn(column, i, slot, max || 1)).join('')}
+${dates}
+</svg></div>
+<div class="legend">${legend}</div></section>`;
+}
+
+// Marked projects get a segment and a legend entry each, in rank order; the rest share one.
+function sessionsChart({ daily, projects, params }) {
+  const byDir = new Map(projects.map((p) => [p.dir, p]));
+  const rank = (project) => project.mark ?? Number.MAX_SAFE_INTEGER;
+  const columns = daily.map(({ date, sessions }) => {
+    const parts = sessions.map(({ projectDir, count }) => ({ project: byDir.get(projectDir), count }))
+      .sort((a, b) => rank(a.project) - rank(b.project));
+    const others = parts.filter((p) => p.project.mark === null).reduce((total, p) => total + p.count, 0);
+    return {
+      date,
+      segments: [
+        ...parts.filter((p) => p.project.mark !== null).map((p) => ({ className: `seg-${p.project.mark}`, value: p.count })),
+        { className: 'seg-other', value: others },
+      ],
+      subtitle: `${plural(parts.reduce((total, p) => total + p.count, 0), 'session')}. ${SESSIONS_HINT}`,
+      rows: parts.map(({ project, count }) => ({ label: projectText(project), value: number(count), mark: markClass(project) })),
+    };
+  });
+
+  const legendItem = (className, name, link) => `<a class="legend-item" href="${link}">${mark(className)}${name}</a>`;
+  const marked = projects.filter((p) => p.mark !== null).sort((a, b) => a.mark - b.mark)
+    .map((p) => legendItem(markClass(p), projectNameHtml(p), href(params, { project: p.dir })));
+  const other = projects.some((p) => p.mark === null) ? [`<span class="legend-item">${mark('mark-other')}Other projects</span>`] : [];
+
+  return chart({ id: 'chart-sessions', heading: 'Sessions per day', hint: SESSIONS_HINT, columns, legend: [...marked, ...other].join('') });
+}
+
+const TOKEN_TYPES = [
+  { key: 'input', label: 'Input', short: 'in' },
+  { key: 'output', label: 'Output', short: 'out' },
+  { key: 'cache', label: 'Cache', short: 'cache' },
+];
+
+function tokensChart({ daily }) {
+  const columns = daily.map((day) => ({
+    date: day.date,
+    segments: TOKEN_TYPES.map(({ key, short }) => ({ className: `seg-${short}`, value: day[key] })),
+    subtitle: `${plural(day.input + day.output, 'token')} without cache. The bar also includes cache, so it is taller than this total.`,
+    rows: TOKEN_TYPES.map(({ key, label, short }) => ({ label, value: number(day[key]), mark: `swatch-${short}` })),
+  }));
+  const legend = TOKEN_TYPES.map(({ label, short }) => `<span class="legend-item">${mark(`swatch-${short}`)}${label}</span>`).join('');
+  return chart({ id: 'chart-tokens', heading: 'Tokens per day', hint: 'Bars include cache, so they are taller than the token totals, which leave it out.', columns, legend });
+}
+
 function table(headers, rows) {
   const head = headers.map(([label, className]) => `<th${className ? ` class="${className}"` : ''}>${label}</th>`).join('');
   return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -158,6 +264,7 @@ export function renderDashboard(model) {
     filterLine(model),
     statStrip(model.totals),
     modelsPanel(model.models),
+    `<div class="charts">${sessionsChart(model)}${tokensChart(model)}</div>`,
     projectsPanel(model),
     footnote,
   ].join('\n');
