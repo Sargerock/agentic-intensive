@@ -133,7 +133,7 @@
         "test/request-guard.test.js"
       ],
       "file": "docs/features/session-index/tasks/guard-host-and-origin.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

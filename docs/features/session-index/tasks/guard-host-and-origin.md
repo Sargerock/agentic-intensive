@@ -9,8 +9,8 @@ files_hint: ["server.js","test/request-guard.test.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Перевіряти Host і Origin, ставити X-Frame-Options і безпечний обробник помилок
