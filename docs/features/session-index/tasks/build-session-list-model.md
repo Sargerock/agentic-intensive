@@ -9,8 +9,8 @@ files_hint: ["lib/dashboard.js","test/dashboard-list.test.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Побудувати перелік сесій: назви, стабільний порядок, ліміт і пошук

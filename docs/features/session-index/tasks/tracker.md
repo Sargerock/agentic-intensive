@@ -17,7 +17,7 @@
 | T7 | [Перевіряти Host і Origin, ставити X-Frame-Options і безпечний обробник помилок](./guard-host-and-origin.md) | ports | maintainer | M | — | done | COMMIT |
 | T8 | [Агрегувати період, фільтр проєкту, числа зверху й денні ряди в lib/dashboard.js](./aggregate-period-and-filter.md) | app | maintainer | M | T3, T4 | done | COMMIT |
 | T9 | [Рахувати назви, ранги й кольори проєктів, спарклайни та частки моделей](./derive-projects-and-models.md) | app | maintainer | M | T8 | done | COMMIT |
-| T10 | [Побудувати перелік сесій: назви, стабільний порядок, ліміт і пошук](./build-session-list-model.md) | app | maintainer | M | T9 | todo | — |
+| T10 | [Побудувати перелік сесій: назви, стабільний порядок, ліміт і пошук](./build-session-list-model.md) | app | maintainer | M | T9 | done | COMMIT |
 | T11 | [Відрендерити числа, перемикачі, моделі, таблицю проєктів і стани сторінки](./render-overview-and-states.md) | ui | maintainer | M | T9 | todo | — |
 | T12 | [Відрендерити два денні графіки з легендою та підказками chart-tip.js](./render-daily-charts.md) | ui | maintainer | M | T11 | todo | — |
 | T13 | [Відрендерити перелік сесій із пошуком і лімітом](./render-session-list.md) | ui | maintainer | M | T10, T11 | todo | — |

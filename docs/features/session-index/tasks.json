@@ -198,7 +198,7 @@
         "test/dashboard-list.test.js"
       ],
       "file": "docs/features/session-index/tasks/build-session-list-model.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
