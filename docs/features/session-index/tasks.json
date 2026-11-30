@@ -295,7 +295,7 @@
         "test/dashboard-route.test.js"
       ],
       "file": "docs/features/session-index/tasks/wire-dashboard-route.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

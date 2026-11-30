@@ -9,8 +9,8 @@ files_hint: ["server.js","test/dashboard-route.test.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T14 — Підключити GET / до сканування, мемо, сховища, агрегації та вигляду

@@ -21,7 +21,7 @@
 | T11 | [Відрендерити числа, перемикачі, моделі, таблицю проєктів і стани сторінки](./render-overview-and-states.md) | ui | maintainer | M | T9 | done | COMMIT |
 | T12 | [Відрендерити два денні графіки з легендою та підказками chart-tip.js](./render-daily-charts.md) | ui | maintainer | M | T11 | done | COMMIT |
 | T13 | [Відрендерити перелік сесій із пошуком і лімітом](./render-session-list.md) | ui | maintainer | M | T10, T11 | done | COMMIT |
-| T14 | [Підключити GET / до сканування, мемо, сховища, агрегації та вигляду](./wire-dashboard-route.md) | wiring | maintainer | M | T5, T6, T7, T10, T12, T13 | todo | — |
+| T14 | [Підключити GET / до сканування, мемо, сховища, агрегації та вигляду](./wire-dashboard-route.md) | wiring | maintainer | M | T5, T6, T7, T10, T12, T13 | done | COMMIT |
 | T15 | [Додати сторінку й POST-маршрут власної назви](./add-rename-flow.md) | ports | maintainer | M | T14 | todo | — |
 | T16 | [Перевірити наскрізно приватність, незмінність домашньої теки, оболонку й тему](./verify-boundaries-end-to-end.md) | tests | maintainer | M | T15 | todo | — |
 | T17 | [Додати скрипт заміру першого відкриття головної (D6)](./add-first-open-measurement.md) | tests | maintainer | S | T14 | todo | — |

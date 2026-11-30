@@ -1,12 +1,20 @@
 import express from 'express';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { claudeHome } from './lib/claude/index.js';
+import { claude, claudeHome, projectsDir } from './lib/claude/index.js';
+import { loadSummaries } from './lib/claude/journal.js';
+import { scanSessions } from './lib/claude/scan.js';
+import { buildDashboard } from './lib/dashboard.js';
 import { listSources } from './lib/sources.js';
-import { layout, empty, esc } from './views/layout.js';
+import { readLabels } from './lib/store.js';
+import { layout } from './views/layout.js';
+import { renderDashboard, renderState, DASHBOARD_HEAD } from './views/session-index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const app = express();
+
+// Tests and the demo replace the clock; every "today" comes from here.
+app.locals.now = () => new Date();
 
 // Only the dashboard's own pages may talk to it (ADR-0002). The port is the one the connection
 // came in on; Host may leave it out only for port 80.
@@ -44,13 +52,22 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true, sources: listSources(), claudeHome: claudeHome() });
 });
 
+// The shell around every dashboard page.
+const page = (res, body, options = {}) => res.type('html').send(layout({
+  title: 'agent-ops', body, source: claude.label, home: claudeHome(), ...options,
+}));
+
 app.get('/', (req, res) => {
-  res.type('html').send(layout({
-    title: 'agent-ops',
-    body: `<h1>agent-ops</h1>
-<p class="sub">Reading ${esc(claudeHome())}</p>
-${empty('No slice is wired up yet.')}`,
-  }));
+  const directory = projectsDir();
+  const scan = scanSessions(directory);
+  // Called for every scan, so entries of files that disappeared leave the memo.
+  const summaries = loadSummaries(scan.sessions);
+  if (scan.state !== 'ok') {
+    page(res, renderState(scan.state, { home: directory, unreadableProjects: scan.unreadableProjects }));
+    return;
+  }
+  const model = buildDashboard({ scan, summaries, labels: readLabels(), query: req.query, now: app.locals.now() });
+  page(res, renderDashboard(model), { head: DASHBOARD_HEAD });
 });
 
 app.use(handleError);
