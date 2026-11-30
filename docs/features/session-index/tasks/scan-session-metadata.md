@@ -9,8 +9,8 @@ files_hint: ["lib/claude/scan.js","test/scan.test.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Сканувати проєкти й сесії лише з метаданих із межею посилань
