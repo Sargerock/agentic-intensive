@@ -9,8 +9,8 @@ files_hint: ["AGENTS.md"]
 owner: "maintainer"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Оновити AGENTS.md §Межі під читання полів журналу й сховище назв
