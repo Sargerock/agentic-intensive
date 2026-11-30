@@ -95,7 +95,7 @@
         "test/journal-memo.test.js"
       ],
       "file": "docs/features/session-index/tasks/memoize-journal-summaries.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

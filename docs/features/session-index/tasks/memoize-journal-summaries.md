@@ -9,8 +9,8 @@ files_hint: ["lib/claude/journal.js","test/journal-memo.test.js"]
 owner: "maintainer"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Читати журнали через мемо в памʼяті з виселенням і лічильником читань
