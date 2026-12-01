@@ -150,6 +150,40 @@ test('a session that cannot be read stays in the list and is noted (AC-25)', asy
   assert.doesNotMatch(html, /EACCES/);
 });
 
+test('a session file whose metadata cannot be read stays listed and is noted, never hidden (AC-24, AC-25)', async (t) => {
+  const tmp = tempHome(t);
+  tmp.addSession('-a', 'locked', { records: [record('/x/a', 'm2')] });
+  const { default: fs } = await import('node:fs');
+  const { syncBuiltinESMExports } = await import('node:module');
+  const original = fs.lstatSync;
+  const m = t.mock.method(fs, 'lstatSync', (path, ...rest) => {
+    if (String(path).endsWith('locked.jsonl')) throw Object.assign(new Error('EACCES'), { code: 'EACCES' });
+    return original(path, ...rest);
+  });
+  syncBuiltinESMExports();
+  t.after(() => { m.mock.restore(); syncBuiltinESMExports(); });
+  const before = journalReadCount();
+
+  const alone = await srv.text('/');
+
+  assert.doesNotMatch(alone, /no sessions yet/);
+  assert.equal(rowCount(alone), 1);
+  assert.match(alone, /Session files that could not be read: 1\./);
+  assert.match(alone, /data-label="Size">unknown</);
+  assert.match(alone, /data-label="Changed">unknown</);
+  assert.doesNotMatch(alone, /EACCES|null B|1970-01-01|NaN/);
+  // Without metadata it could be a link that leads outside, so it is never read (AC-22).
+  assert.equal(journalReadCount() - before, 0);
+
+  tmp.addSession('-a', 'zz-good', { records: [record('/x/a')] });
+  const mixed = await srv.text('/');
+
+  assert.equal(rowCount(mixed), 2);
+  assert.equal(stat(mixed, 'Sessions'), '1');
+  assert.match(mixed, /Session files that could not be read: 1\./);
+  assert.ok(mixed.indexOf('/sessions/zz-good/rename') < mixed.indexOf('/sessions/locked/rename'), 'an unknown time sorts last');
+});
+
 test('the page keeps the same CSP and loads nothing from elsewhere (AC-27)', async () => {
   const html = await srv.text('/');
   assert.ok(html.includes(`content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:"`));

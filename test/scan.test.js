@@ -107,6 +107,20 @@ test('one unreadable project is counted and the rest are returned (AC-25)', (t) 
   assert.deepEqual(dirs(result), ['-good']);
 });
 
+test('a file that vanished between listing and metadata is skipped without a trace', (t) => {
+  const tmp = home(t);
+  tmp.addSession('-alpha', 's1', { content: '' });
+  patchFs(t, 'readdirSync', (original, path, ...rest) => {
+    const names = original(path, ...rest);
+    return basename(String(path)) === '-alpha' ? [...names, 'gone.jsonl'] : names;
+  });
+
+  const result = scanSessions(tmp.projectsDir);
+
+  assert.deepEqual(ids(result), ['s1']);
+  assert.equal(result.unreadableProjects, 0);
+});
+
 test('when the only project is unreadable the state is not "empty", so the note can be shown', (t) => {
   const tmp = home(t);
   tmp.addSession('-locked', 's1', { content: '' });

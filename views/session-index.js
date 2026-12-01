@@ -252,7 +252,9 @@ function projectsPanel({ projects, params }) {
   return `<section class="panel" id="projects"><h2>${icon('project')}Projects</h2>${body}</section>`;
 }
 
+// Size and time are null when the file's metadata cannot be read.
 function formatSize(bytes) {
+  if (bytes === null) return 'unknown';
   if (bytes < 1024) return `${bytes} B`;
   const [value, unit] = bytes < 1024 * 1024 ? [bytes / 1024, 'KB'] : [bytes / (1024 * 1024), 'MB'];
   return `${value.toFixed(1)} ${unit}`;
@@ -260,6 +262,7 @@ function formatSize(bytes) {
 
 // The machine's local date and time.
 function formatTime(ms) {
+  if (ms === null) return 'unknown';
   const date = new Date(ms);
   const pad = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
