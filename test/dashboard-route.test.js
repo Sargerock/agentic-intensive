@@ -107,6 +107,28 @@ test('missing and empty homes show the empty state naming the projects directory
   }
 });
 
+test('when nothing but an unreadable project is there, the empty state says how many could not be read (AC-24, AC-25)', async (t) => {
+  const tmp = tempHome(t);
+  tmp.addSession('-locked', 's1', { records: [record('/x/a')] });
+  const { default: fs } = await import('node:fs');
+  const { syncBuiltinESMExports } = await import('node:module');
+  const original = fs.readdirSync;
+  const m = t.mock.method(fs, 'readdirSync', (path, ...rest) => {
+    if (String(path).endsWith('-locked')) throw new Error('EACCES');
+    return original(path, ...rest);
+  });
+  syncBuiltinESMExports();
+  t.after(() => { m.mock.restore(); syncBuiltinESMExports(); });
+
+  const res = await srv.get('/');
+  const html = await res.text();
+
+  assert.equal(res.status, 200);
+  assert.ok(html.includes(`There are no sessions yet in ${tmp.projectsDir}.`));
+  assert.match(html, /class="note">Projects that could not be read: 1\./);
+  assert.doesNotMatch(html, /class="stats"|<table|class="chart"|in this project|EACCES/);
+});
+
 test('an unreadable projects directory is an error page and health still answers (AC-26, AC-27)', async (t) => {
   const tmp = tempHome(t);
   rmSync(tmp.projectsDir, { recursive: true });

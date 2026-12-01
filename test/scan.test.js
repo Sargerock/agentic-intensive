@@ -121,7 +121,7 @@ test('a file that vanished between listing and metadata is skipped without a tra
   assert.equal(result.unreadableProjects, 0);
 });
 
-test('when the only project is unreadable the state is not "empty", so the note can be shown', (t) => {
+test('with no session file to show, the state is "empty" and keeps the unreadable count (sad.md §6)', (t) => {
   const tmp = home(t);
   tmp.addSession('-locked', 's1', { content: '' });
   patchFs(t, 'readdirSync', (original, path, ...rest) => {
@@ -129,7 +129,7 @@ test('when the only project is unreadable the state is not "empty", so the note 
     return original(path, ...rest);
   });
   const result = scanSessions(tmp.projectsDir);
-  assert.equal(result.state, 'ok');
+  assert.equal(result.state, 'empty');
   assert.equal(result.unreadableProjects, 1);
 });
 
