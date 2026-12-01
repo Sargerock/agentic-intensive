@@ -102,6 +102,22 @@ test('over 1000 sessions the link shows at most 1000', () => {
   assert.doesNotMatch(panel, />All /);
 });
 
+test('invalid row limit shows an explanation (AC-12)', () => {
+  const html = render(many(60), { query: { limit: '5000' } });
+  assert.match(html, /class="note"[^>]*>The number of rows must be a whole number from 1 to 1000, so the default of 50 is used\.</);
+  assert.equal(bodyRows(listPanel(html)).length, 50);
+});
+
+test('partial read failure is reported without hiding the rest (AC-25)', () => {
+  const html = render(
+    [{ id: 'fine', mtime: 3, aiTitle: 'Readable' }, { id: 'broken-own', mtime: 2, unreadable: true }, { id: 'broken-bare', mtime: 1, unreadable: true }],
+    { labels: { 'broken-own': 'My own name' }, unreadableProjects: 4 },
+  );
+  assert.match(html, /class="note"[^>]*>Projects that could not be read: 4\.</);
+  assert.match(html, /class="note"[^>]*>Session files that could not be read: 2\./);
+  assert.deepEqual(bodyRows(listPanel(html)).map((row) => cells(row).Session.replace(/ Rename$/, '')), ['Readable', 'My own name', 'Untitled · broken-b']);
+});
+
 test('the list is shown even when the period has no activity', () => {
   const html = render([{ id: 'a', days: { '2020-01-01': { m: counts() } } }], { query: { days: '7' } });
   assert.equal(bodyRows(listPanel(html)).length, 1);

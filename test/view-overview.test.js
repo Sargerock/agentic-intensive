@@ -38,6 +38,19 @@ test('the period switch marks the current choice and keeps the other known param
   assert.ok(!html.includes('nope'));
 });
 
+test('30 days is marked as current by default and after an unsupported period (AC-01, AC-02)', () => {
+  for (const query of [{}, { days: '14' }, { days: ['7', '90'] }]) {
+    const period = between(render([{ id: 'a' }], { query }), 'class="segmented"', '</span></div>');
+    assert.deepEqual([...period.matchAll(/aria-current="true">([^<]*)</g)].map((m) => m[1]), ['30 days'], JSON.stringify(query));
+  }
+});
+
+test('unknown project filter shows an explanation (AC-08)', () => {
+  const html = render([{ id: 'a', project: '-a', cwd: '/x/alpha' }], { query: { project: '-nope' } });
+  assert.match(html, /class="note"[^>]*>No such project was found, so the project filter is not applied\.</);
+  assert.doesNotMatch(html, /class="sub filter"|-nope/);
+});
+
 test('the chosen project is named above the panels and removed with one link (AC-07)', () => {
   const html = render([{ id: 'a', project: '-a', cwd: '/x/alpha' }], { query: { project: '-a', days: '90' } });
   const chip = between(html, 'class="sub filter"', '</p>');

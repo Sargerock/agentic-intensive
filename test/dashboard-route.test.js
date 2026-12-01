@@ -145,9 +145,86 @@ test('an unreadable projects directory is an error page and health still answers
 test('health does not scan or read sessions (AC-27)', async (t) => {
   const tmp = tempHome(t);
   tmp.addSession('-a', 's1', { records: [record('/x/a')] });
+  const { default: fs } = await import('node:fs');
+  const { syncBuiltinESMExports } = await import('node:module');
+  const touched = [];
+  const spies = ['statSync', 'lstatSync', 'readdirSync', 'realpathSync', 'readFileSync'].map((name) => {
+    const original = fs[name];
+    return t.mock.method(fs, name, Object.assign((path, ...rest) => {
+      if (String(path).startsWith(tmp.projectsDir)) touched.push(`${name} ${path}`);
+      return original(path, ...rest);
+    }, original));
+  });
+  syncBuiltinESMExports();
+  t.after(() => { for (const spy of spies) spy.mock.restore(); syncBuiltinESMExports(); });
   const before = journalReadCount();
+
   await srv.json('/api/health');
+
+  assert.deepEqual(touched, []);
   assert.equal(journalReadCount() - before, 0);
+  // The same spies do see a scan, so an empty list above means there was none.
+  await srv.text('/');
+  assert.ok(touched.some((call) => call.startsWith('readdirSync ')));
+});
+
+test('filtering by a project narrows the whole page, and one link brings everything back (AC-07)', async (t) => {
+  const tmp = tempHome(t);
+  const turn = (cwd, day, model, input, output) => ({
+    type: 'assistant', cwd, timestamp: `${day}T10:00:00.000Z`, message: { id: `${model}-${day}`, model, usage: { input_tokens: input, output_tokens: output } },
+  });
+  tmp.addSession('-one', 'session-one', { records: [turn('/x/alpha', '2026-08-23', 'model-alpha', 1, 2)] });
+  tmp.addSession('-two', 'session-two', { records: [turn('/y/beta', '2026-08-22', 'model-beta', 10, 20)] });
+  tmp.addSession('-two', 'session-three', { records: [turn('/y/beta', '2026-08-21', 'model-beta', 100, 200)] });
+  const main = (html) => html.slice(html.indexOf('<main>'), html.indexOf('</main>'));
+  const numbers = (html) => ['Sessions', 'Active days', 'Turns', 'Tokens'].map((label) => stat(html, label));
+  const follow = (html, pattern) => srv.text(pattern.exec(html)[1].replaceAll('&amp;', '&'));
+
+  const all = await srv.text('/?days=7');
+  assert.deepEqual(numbers(all), ['3', '3', '3', '333']);
+
+  const filtered = await follow(all, /<a class="project" href="([^"]*)"><span class="mark [\w-]+"><\/span><span class="project-name">alpha</);
+
+  assert.deepEqual(numbers(filtered), ['1', '1', '1', '3']);
+  assert.equal(rowCount(filtered), 1);
+  // Numbers, models, both charts, legend, projects table and list: nothing of the other project.
+  assert.doesNotMatch(main(filtered), /beta|-two|session-two|session-three/);
+  assert.match(main(filtered), /model-alpha/);
+  assert.equal(countOccurrences(main(filtered), '1 session. A session counts'), 2, 'one active column: its tooltip and title');
+  assert.equal(countOccurrences(main(filtered), '3 tokens without cache.'), 2);
+  assert.doesNotMatch(main(filtered), /30 tokens without cache|300 tokens without cache/);
+
+  const restored = await follow(filtered, /<a href="([^"]*)">Show all projects<\/a>/);
+
+  assert.deepEqual(numbers(restored), numbers(all));
+  assert.equal(rowCount(restored), 3);
+  assert.match(main(restored), /model-beta/);
+  assert.match(main(restored), /class="project-name">beta</);
+});
+
+test('dashboard stays usable with an unreadable project next to a readable one (AC-25)', async (t) => {
+  const tmp = tempHome(t);
+  tmp.addSession('-a', 'good', { records: [record('/x/a')] });
+  tmp.addSession('-locked', 'hidden-away', { records: [record('/x/locked', 'm2')] });
+  const { default: fs } = await import('node:fs');
+  const { syncBuiltinESMExports } = await import('node:module');
+  const original = fs.readdirSync;
+  const m = t.mock.method(fs, 'readdirSync', (path, ...rest) => {
+    if (String(path).endsWith('-locked')) throw new Error('EACCES');
+    return original(path, ...rest);
+  });
+  syncBuiltinESMExports();
+  t.after(() => { m.mock.restore(); syncBuiltinESMExports(); });
+
+  const res = await srv.get('/');
+  const html = await res.text();
+
+  assert.equal(res.status, 200);
+  assert.equal(rowCount(html), 1);
+  assert.equal(stat(html, 'Sessions'), '1');
+  assert.equal(stat(html, 'Tokens'), '3');
+  assert.match(html, /class="note">Projects that could not be read: 1\./);
+  assert.doesNotMatch(html, /EACCES|hidden-away/);
 });
 
 test('a session that cannot be read stays in the list and is noted (AC-25)', async (t) => {

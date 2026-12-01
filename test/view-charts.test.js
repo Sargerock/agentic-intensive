@@ -104,6 +104,40 @@ test('the axis is labelled with dates and the legend uses the project colors', (
   assert.equal(columns(section).at(-1).tip.rows.length, 8);
 });
 
+test('project table and chart use the same project identity (AC-05)', () => {
+  // Each project is active on its own day. The older sessions make the all-time rank, which gives
+  // the color, differ from the order of the table.
+  const active = Array.from({ length: 7 }, (_, i) => ({ id: `now${i}`, project: `-p${i}`, cwd: `/x/proj${i}`, days: { [`2026-08-${17 + i}`]: {} } }));
+  const old = Array.from({ length: 7 }, (_, i) => Array.from({ length: i }, (_, n) => ({ id: `old${i}-${n}`, project: `-p${i}`, days: { '2020-01-01': {} } }))).flat();
+  const html = render([...active, ...old], { query: { days: '7' } });
+  const marksByName = (section, pattern) => Object.fromEntries([...section.matchAll(pattern)].map((m) => [m[2], m[1]]));
+
+  const table = marksByName(chart(html, 'projects'), /<span class="mark (mark-\w+)"><\/span><span class="project-name">(proj\d)</g);
+  assert.deepEqual(table, { proj6: 'mark-0', proj5: 'mark-1', proj4: 'mark-2', proj3: 'mark-3', proj2: 'mark-4', proj1: 'mark-5', proj0: 'mark-other' });
+
+  const section = chart(html, 'chart-sessions');
+  const legend = marksByName(section.slice(section.indexOf('class="legend"')), /<span class="mark (mark-\w+)"><\/span>(proj\d)/g);
+  const { proj0, ...marked } = table;
+  assert.deepEqual(legend, marked);
+
+  columns(section).forEach((column, i) => {
+    const mark = table[`proj${i}`];
+    assert.deepEqual(column.tip.rows.map((row) => [row.label, row.mark]), [[`proj${i}`, mark]]);
+    assert.deepEqual(segments(column), [mark.replace('mark-', 'seg-')]);
+  });
+});
+
+test('the two charts stand side by side, and stack only on a narrow screen (AC-03)', () => {
+  const html = render(specs);
+  const order = ['class="charts"', 'id="chart-sessions"', 'id="chart-tokens"', 'id="projects"'].map((part) => html.indexOf(part));
+  assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), `both charts are in the shared row: ${order}`);
+  const css = readFileSync(join(repoRoot, 'public', 'style.css'), 'utf8');
+  const [wide, ...narrow] = css.split('@media (max-width: 720px)');
+  assert.match(wide, /^\.charts \{ display: grid; grid-template-columns: 1fr 1fr;/m);
+  assert.equal(countOccurrences(wide, 'grid-template-columns: 1fr 1fr; gap'), 1);
+  assert.match(narrow.join(''), /\.charts \{ grid-template-columns: 1fr; \}/);
+});
+
 test('a derived name keeps its asterisk in tooltips, titles and legend (AC-06)', () => {
   const section = chart(render([{ id: 'a', project: '-Users-demo', days: { '2026-08-23': {} } }], { query: { days: '7' } }), 'chart-sessions');
   assert.equal(columns(section).at(-1).tip.rows[0].label, '/Users/demo*');
