@@ -132,6 +132,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] test/dashboard-period.test.js проходить для AC-01, AC-02, AC-04, AC-07, AC-08, а lib/dashboard.js не імпортує node:fs.
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run verify` зелений (лінтера й vet у репо немає)
+- [x] test/dashboard-period.test.js проходить для AC-01, AC-02, AC-04, AC-07, AC-08, а lib/dashboard.js не імпортує node:fs.
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run verify` зелений (лінтера й vet у репо немає)
+
+> Позначки 2026-12-01 (виправлення F7): стан коду після виправлень, `npm run verify` 180/180 локально (Windows, Node 24.15.0), таблиця DoD незалежного ревʼю та додані тести. Це не доказ gate на коміті самої задачі. Пункти Checklist по одному не перевірялись, тому лишені без позначок.

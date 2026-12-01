@@ -134,6 +134,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] test/journal.test.js проходить, а результат summarizeJournal для маркерних даних не містить маркерів із жодного поля, крім cwd і aiTitle.
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run verify` зелений (лінтера й vet у репо немає)
+- [x] test/journal.test.js проходить, а результат summarizeJournal для маркерних даних не містить маркерів із жодного поля, крім cwd і aiTitle.
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run verify` зелений (лінтера й vet у репо немає)
+
+> Позначки 2026-12-01 (виправлення F7): стан коду після виправлень, `npm run verify` 180/180 локально (Windows, Node 24.15.0), таблиця DoD незалежного ревʼю та додані тести. Це не доказ gate на коміті самої задачі. Пункти Checklist по одному не перевірялись, тому лишені без позначок.

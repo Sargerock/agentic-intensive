@@ -3,7 +3,7 @@ status: Living
 tool: code
 figma_file: ""
 pen_file: ""
-updated_at: "2026-11-30"
+updated_at: "2026-12-01"
 ---
 
 # Design system — agent-ops-dashboard
@@ -56,7 +56,7 @@ updated_at: "2026-11-30"
 | Focus ring | `public/style.css` (`:focus-visible`) | focus-visible | Акцентна обводка 2px на всіх інтерактивних елементах |
 | Icons (`icon(name)`) | `views/layout.js` (`ICONS`, `SPRITE`) | — | Один прихований SVG-спрайт на сторінку, 16-юнітова сітка, штрих 1.5, колір від тексту. Іконка стоїть перед підписом числа й у заголовку розділу; декоративна за замовчуванням, з `aria-label` лише коли несе зміст сама. Нову іконку додають у `ICONS`, не інлайнять у сторінці |
 | Stat strip | `public/style.css` (`.stats`, `.stat`) | — | Одна смужка чисел з підписами, розділена лініями, без карток і тіней |
-| Chart (stacked columns) | `views/session-index.js` (`chart()`), `public/chart-tip.js`, `public/style.css` (`.chart-host`, `.chart-tip`, `.legend`, `.seg-*`) | hover / focus (tooltip) | Одна рамка для всіх денних графіків: inline SVG, стовпчики ≤24px із 2px проміжком між сегментами, одна лінія сітки на максимумі, підписи осі тільки по датах. Два екземпляри поруч: сесії за проєктами, токени за типами. Дані для підказки в `data-tip` (`title`, `subtitle`, `rows`), підказку рендерить окремий скрипт із `public/`; `<title>` лишається як fallback без скрипта (скрипт переносить його в `aria-label`, щоб не було двох підказок; Escape ховає підказку). На 360 px підписи осі близько 7px: відкрите питання D8, зараз підписи лише по датах |
+| Chart (stacked columns) | `views/session-index.js` (`chart()`), `public/chart-tip.js`, `public/style.css` (`.chart-host`, `.chart-tip`, `.legend`, `.seg-*`) | hover / focus (tooltip) | Одна рамка для всіх денних графіків: inline SVG, стовпчики ≤24px із 2px проміжком між сегментами, одна лінія сітки на максимумі, підписи осі тільки по датах. Два екземпляри поруч: сесії за проєктами, токени за типами. Дані для підказки в `data-tip` (`title`, `subtitle`, `rows`), підказку рендерить окремий скрипт із `public/`; `<title>` лишається як fallback без скрипта (скрипт переносить його в `aria-label`, щоб не було двох підказок; Escape ховає підказку). На 360 px підписи осі близько 7px: D8 вирішено 2026-12-01, підписи лише по датах, дрібний шрифт прийнятий для v1 (SAD session-index §11) |
 | Sparkline | `views/session-index.js` (`sparkline()`); стилі `public/style.css` (`.spark`) | — | Ряд денних стовпчиків 160×22 у комірці таблиці, той самий період, що й графіки; останній активний день акцентом. Підпис у `title` та `aria-label` |
 | Theme toggle | `views/layout.js` (кнопка `data-theme-toggle`), `public/theme.js`, `public/style.css` (`.theme-toggle`) | system / light / dark | Кругла кнопка в навігації з іконкою місяця або сонця. Клік перемикає між світлою й темною, подвійний клік повертає до системної. Стан пояснено в `title` |
 | Share bar (`.models-bar`) | `public/style.css` (`.models-bar`, `.models`) | — | Одна складена смужка часток як SVG `rect` з атрибутами, під нею один рядок на елемент з міткою й числами. Чотири кроки одного відтінку (`--model-0…3`) для найбільших, далі нейтральний. Не inline-стиль |

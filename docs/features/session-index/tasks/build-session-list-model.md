@@ -129,6 +129,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] test/dashboard-list.test.js проходить для AC-10, AC-11, AC-12, AC-13 і AC-15.
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run verify` зелений (лінтера й vet у репо немає)
+- [x] test/dashboard-list.test.js проходить для AC-10, AC-11, AC-12, AC-13 і AC-15.
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run verify` зелений (лінтера й vet у репо немає)
+
+> Позначки 2026-12-01 (виправлення F7): стан коду після виправлень, `npm run verify` 180/180 локально (Windows, Node 24.15.0), таблиця DoD незалежного ревʼю та додані тести. Це не доказ gate на коміті самої задачі. Пункти Checklist по одному не перевірялись, тому лишені без позначок.
