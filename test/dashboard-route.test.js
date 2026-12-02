@@ -148,10 +148,12 @@ test('health does not scan or read sessions (AC-27)', async (t) => {
   const { default: fs } = await import('node:fs');
   const { syncBuiltinESMExports } = await import('node:module');
   const touched = [];
+  // The scan reads under the real path, which differs when the temp directory is behind a link (macOS).
+  const roots = [tmp.projectsDir, fs.realpathSync(tmp.projectsDir)];
   const spies = ['statSync', 'lstatSync', 'readdirSync', 'realpathSync', 'readFileSync'].map((name) => {
     const original = fs[name];
     return t.mock.method(fs, name, Object.assign((path, ...rest) => {
-      if (String(path).startsWith(tmp.projectsDir)) touched.push(`${name} ${path}`);
+      if (roots.some((root) => String(path).startsWith(root))) touched.push(`${name} ${path}`);
       return original(path, ...rest);
     }, original));
   });
